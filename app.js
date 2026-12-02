@@ -627,28 +627,40 @@
     })));
 
     // Energía del día: lo que comiste contra lo que gastaste
-    var maxE = Math.max(consumido, gastado, 1);
-    var enMeta = -balance >= defMin && -balance <= defMax;
-    var deficit = -balance, sinCom = !d.comidas.length;
-    var escMax = Math.max(defMax * 3, sinCom ? 0 : deficit + 150, 1000), escMin = -Math.max(500, escMax * .3);
-    var pos = function (v) { return (Math.max(escMin, Math.min(escMax, v)) - escMin) / (escMax - escMin) * 100; };
-    var estadoMeta = sinCom ? "Sin comidas aún" : enMeta ? "En tu meta" : deficit > defMax ? "Más déficit que la meta" : deficit > 0 ? "Menos déficit que la meta" : "En superávit";
+    // Se lee como comida: cuánto te falta (o cuánto te pasaste) para quedar en tu meta de déficit.
+    var sinCom = !d.comidas.length, c = consumido;
+    var lo = Math.max(0, gastado - defMax), hi = Math.max(0, gastado - defMin);
+    var caso = sinCom ? "sin" : c < lo ? "falta" : c <= hi ? "meta" : c <= gastado ? "pasa" : "super";
+    var TXT = {
+      sin: [esHoy ? "Te faltan por comer" : "Faltaron por comer", lo, "Sin comidas aún", ""],
+      falta: [esHoy ? "Te faltan por comer" : "Faltaron por comer", lo - c, "Debajo de la meta", "aviso"],
+      meta: ["En tu meta · déficit de", gastado - c, "✓ En tu meta", "ok"],
+      pasa: ["Te pasaste de la meta por", c - hi, "Sobre la meta", "aviso"],
+      super: ["Comiste de más (superávit)", c - gastado, "En superávit", "mal"]
+    }[caso];
+    var esc = Math.max(gastado, c, 1) * 1.08, pct = function (v) { return Math.max(0, Math.min(100, v / esc * 100)); };
+    var nota = caso === "sin" ? "Para quedar en tu meta, come entre " + fmt(lo) + " y " + fmt(hi) + " kcal." : caso === "falta" ? "Si comes entre " + fmt(lo - c) + " y " + fmt(hi - c) + " kcal más, quedas en tu meta."
+      : caso === "meta" ? "Comiste justo lo planeado para bajar de peso."
+      : caso === "pasa" ? "Aún vas en déficit (" + fmt(gastado - c) + " kcal), pero menos que tu meta."
+      : "Comiste más de lo que gastaste: este día suma.";
     raiz.appendChild(h("div", { class: "hero hero-hoy" },
       h("div", { class: "hero-fila" }, h("div", { class: "hero-t", text: esHoy ? "Energía de hoy" : "Energía del día" }),
-        h("span", { class: "hero-estado" + (enMeta && !sinCom ? " ok" : ""), text: (enMeta && !sinCom ? "✓ " : "") + estadoMeta })),
-      h("div", { class: "hero-num" }, (balance < 0 ? "−" : balance > 0 ? "+" : "") + fmt(Math.abs(balance)), h("span", { text: " kcal" })),
-      h("div", { class: "hero-sub", text: (sinCom ? "Aún sin comidas" : balance <= 0 ? "Déficit " + (esHoy ? "de hoy" : "del día") : "Superávit " + (esHoy ? "de hoy" : "del día")) + " · meta −" + fmt(defMin) + " a −" + fmt(defMax) }),
-      h("div", { class: "meta-barra", role: "img", "aria-label": "Tu déficit contra la meta de " + fmt(defMin) + " a " + fmt(defMax) + " kcal" },
-        h("div", { class: "meta-cero", style: "left:" + pos(0).toFixed(1) + "%" }),
-        h("div", { class: "meta-banda", style: "left:" + pos(defMin).toFixed(1) + "%;width:" + (pos(defMax) - pos(defMin)).toFixed(1) + "%" }),
-        sinCom ? null : h("div", { class: "meta-punto", style: "left:" + pos(deficit).toFixed(1) + "%" })),
-      h("div", { class: "meta-ejes" }, h("span", { text: "Superávit" }), h("span", { text: "Meta" , style: "left:" + ((pos(defMin) + pos(defMax)) / 2).toFixed(1) + "%" }), h("span", { text: "Déficit" })),
+        h("span", { class: "hero-estado " + TXT[3], text: TXT[2] })),
+      h("div", { class: "hero-lbl", text: TXT[0] }),
+      h("div", { class: "hero-num" }, fmt(Math.max(0, TXT[1])), h("span", { text: " kcal" })),
+      h("div", { class: "hero-sub", text: nota }),
+      h("div", { class: "comida-barra", role: "img", "aria-label": "Llevas " + fmt(c) + " kcal; tu meta es comer entre " + fmt(lo) + " y " + fmt(hi) + " kcal" },
+        h("div", { class: "meta-banda", style: "left:" + pct(lo).toFixed(1) + "%;width:" + (pct(hi) - pct(lo)).toFixed(1) + "%" }),
+        h("div", { class: "comida-fill " + caso, style: "width:" + pct(c).toFixed(1) + "%" }),
+        sinCom ? null : h("div", { class: "comida-burbuja", style: "left:" + Math.max(13, Math.min(83, pct(c))).toFixed(1) + "%" }, "Llevas " + fmt(c))),
+      h("div", { class: "comida-ejes" }, h("span", { text: "0" }),
+        h("span", { class: "eje-meta", style: (pct(lo) + pct(hi)) / 2 > 62 ? "right:0;transform:none" : "left:" + ((pct(lo) + pct(hi)) / 2).toFixed(1) + "%" }, "Meta " + fmt(lo) + "–" + fmt(hi))),
+      h("div", { class: "hero-bal-linea" }, "Balance: ", h("b", { text: (balance < 0 ? "−" : balance > 0 ? "+" : "") + fmt(Math.abs(balance)) + " kcal" }),
+        " (" + (balance <= 0 ? "déficit" : "superávit") + ") · meta −" + fmt(defMin) + " a −" + fmt(defMax)),
       h("div", { class: "duo" },
         h("div", {}, h("small", { text: "🍽️ Consumido" }), h("b", {}, fmt(consumido), h("span", { text: " kcal" })),
-          h("div", { class: "pista" }, h("div", { style: "width:" + (consumido / maxE * 100).toFixed(1) + "%;background:#0F2A1D" })),
           h("em", { text: plural(d.comidas.length, "comida", "comidas") })),
         h("div", {}, h("small", { text: "🔥 Gastado" }), h("b", {}, fmt(gastado), h("span", { text: " kcal" })),
-          h("div", { class: "pista" }, h("div", { style: "width:" + (gastado / maxE * 100).toFixed(1) + "%;background:#2E7D32" })),
           h("em", { text: fmt(base) + " base" + (ejercicio ? " + " + fmt(ejercicio) + " ejerc." : "") })))));
 
     // Macros

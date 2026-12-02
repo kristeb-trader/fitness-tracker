@@ -790,3 +790,25 @@ dialog.visor[open] .hoja, dialog.visor[open] > * { animation: none; }
 .ses-desplegar svg { transition: transform .3s var(--curva); }
 .ses-desplegar.on svg { transform: rotate(180deg); }
 .ses-ejs:not([hidden]) { animation: abreEj .35s var(--curva); }
+
+/* Energía de hoy v5: se lee como comida (cuánto te falta o cuánto te pasaste) */
+.hero-lbl { margin-top: 14px; font-size: 14px; font-weight: 800; color: var(--lime-ink); }
+.hero-hoy .hero-num { margin-top: 2px; }
+.hero-hoy .hero-sub { font-weight: 600; color: #2D5420; }
+.hero-estado.aviso { background: #FFF1D6; color: #8A5300; }
+.hero-estado.mal { background: #FDE3DC; color: #9A2A12; }
+.comida-barra { position: relative; height: 16px; margin-top: 40px; border-radius: 8px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 1px 2px rgba(15, 42, 29, .1); }
+.comida-barra .meta-banda { border-radius: 0; top: -4px; bottom: -4px; background: repeating-linear-gradient(135deg, rgba(14, 107, 71, .5) 0 4px, rgba(14, 107, 71, .28) 4px 8px); border-left: 2px solid var(--verde2); border-right: 2px solid var(--verde2); }
+.comida-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: var(--ink); transition: width .6s var(--curva); }
+.comida-fill.meta { background: var(--verde2); }
+.comida-fill.pasa { background: #C77700; }
+.comida-fill.super { background: #B3261E; }
+.entrando .comida-fill { animation: llena 1s var(--curva) both .15s; }
+.comida-burbuja { position: absolute; bottom: calc(100% + 9px); transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 9px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.comida-burbuja::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--ink); }
+.comida-ejes { position: relative; height: 16px; margin-top: 8px; font-size: 11px; font-weight: 800; color: var(--lime-ink); }
+.comida-ejes .eje-meta { position: absolute; transform: translateX(-50%); white-space: nowrap; color: var(--verde2); }
+.hero-bal-linea { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #2D5420; }
+.hero-bal-linea b { font-weight: 800; color: var(--ink); }
+.comida-barra .meta-banda { z-index: 2; min-width: 10px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .6); }
+.comida-burbuja { z-index: 3; }
