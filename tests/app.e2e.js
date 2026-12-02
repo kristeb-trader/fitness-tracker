@@ -1106,6 +1106,7 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       await page.click('.ses-descanso button:has-text("Seguir")');
       await page.click('[aria-label="Guardar la serie 2"]');
       await page.waitForSelector('.ses-descanso.ver >> text=Sigue: Remo bajo');
+      assert.ok(/^(1:30|1:2\d)$/.test(await page.locator('.ses-descanso .txt').textContent()), 'descanso de 1:30 entre ejercicios');
       await page.waitForFunction(() => document.querySelectorAll('.ses-serie.lista').length === 2);
       await page.click('.ses-descanso button:has-text("Seguir")');
       await page.waitForSelector('.ses-ej-cab h2:text-is("Remo bajo")');

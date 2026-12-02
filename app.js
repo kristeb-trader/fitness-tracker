@@ -2474,7 +2474,7 @@
   // ---------- Modo entreno: registrar cada serie desde la app ----------
   // Cada serie se guarda en la hoja al tocar ✓ (así no se pierde nada si se cierra la app).
   // El entreno en curso vive en el teléfono («sesion_entreno») para seguir donde ibas si la app se recarga.
-  var DESCANSO_SERIE = 60, DESCANSO_EJERCICIO = 120; // segundos: entre series y entre ejercicios
+  var DESCANSO_SERIE = 60, DESCANSO_EJERCICIO = 90; // segundos: entre series y entre ejercicios
   var relojSesion = null, relojDescanso = null, bloqueoPantalla = null;
   function guardarSesion() { if (estado.sesion) guardarLocal("sesion_entreno", JSON.stringify(estado.sesion)); else borrarLocal("sesion_entreno"); }
   function leerSesion() {
