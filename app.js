@@ -2271,7 +2271,7 @@
             h("b", { text: t.ejercicio }),
             q.cat ? h("span", { class: "g-gar" }, "En Garmin: ", h("b", { text: q.catEn + " › " + q.ejEn })) : h("span", { class: "g-gar", text: "No lo reconocí: en Garmin elige el más parecido." }),
             q.cat ? h("small", { text: "Categoría en español: " + q.catEs }) : null,
-            h("span", { class: "g-meta num", text: textoObjetivo(objetivoTarjeta(t)) + " · descanso 1:30" }),
+            h("span", { class: "g-meta num", text: textoObjetivo(objetivoTarjeta(t)) + " · descanso " + Math.floor(DESCANSO_SERIE / 60) + ":" + dos(DESCANSO_SERIE % 60) }),
             h("span", { class: "g-cal g-" + cal[1], text: cal[0] + (q.calidad === "cerca" ? " (otra máquina o variante)" : q.calidad === "ninguno" ? ": usa el más cercano y apunta el peso aquí" : "") })));
       })),
       copiar,
@@ -2474,7 +2474,7 @@
   // ---------- Modo entreno: registrar cada serie desde la app ----------
   // Cada serie se guarda en la hoja al tocar ✓ (así no se pierde nada si se cierra la app).
   // El entreno en curso vive en el teléfono («sesion_entreno») para seguir donde ibas si la app se recarga.
-  var DESCANSO_SERIE = 90, DESCANSO_EJERCICIO = 120;
+  var DESCANSO_SERIE = 60, DESCANSO_EJERCICIO = 120; // segundos: entre series y entre ejercicios
   var relojSesion = null, relojDescanso = null, bloqueoPantalla = null;
   function guardarSesion() { if (estado.sesion) guardarLocal("sesion_entreno", JSON.stringify(estado.sesion)); else borrarLocal("sesion_entreno"); }
   function leerSesion() {

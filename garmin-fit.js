@@ -59,7 +59,7 @@
    */
   function construir(rutina, opciones) {
     opciones = opciones || {};
-    var descansoSerie = opciones.descansoSerie || 90, descansoEj = opciones.descansoEjercicio || 120;
+    var descansoSerie = opciones.descansoSerie || 60, descansoEj = opciones.descansoEjercicio || 120;
     var ahora = Math.floor((opciones.fecha ? opciones.fecha.getTime() : Date.now()) / 1000) - FIT_EPOCA;
     var pasos = [], i;
     rutina.ejercicios.forEach(function (e, k) {

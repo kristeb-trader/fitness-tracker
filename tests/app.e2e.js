@@ -1007,6 +1007,7 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
     await prueba('✓ guarda la serie en la hoja al instante, avisa el récord y empieza el descanso', async () => {
       await page.click('[aria-label="Guardar la serie 1"]');
       await page.waitForSelector('.ses-descanso.ver');
+      assert.ok(/^(1:00|0:5\d)$/.test(await page.locator('.ses-descanso .txt').textContent()), 'descanso de 1 minuto entre series');
       await page.waitForSelector('text=¡Nuevo récord! 47,5 kg');
       const f = nuevas();
       assert.strictEqual(f.length, 1);
