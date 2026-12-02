@@ -1525,6 +1525,19 @@
     return Object.keys(m).map(function (k) { var e = m[k]; e.nRutinas = Object.keys(e.rutinas).length; return e; })
       .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); });
   }
+  /** La última vez (antes de hoy) que hiciste un ejercicio: primero en esta misma rutina; si no, en cualquiera. */
+  function ultimaVez(hist, nombre, rutina, hoyS) {
+    var e = hist[sinTildes(String(nombre).trim())];
+    if (!e) return null;
+    var previas = e.sesiones.filter(function (x) { return x.fecha < hoyS; });
+    if (!previas.length) previas = e.sesiones;
+    var r = sinTildes(String(rutina || "").trim());
+    var deRutina = previas.filter(function (x) { return x.series.some(function (y) { return sinTildes(String(y.rutina || "").trim()) === r; }); });
+    var u = (deRutina.length ? deRutina : previas)[(deRutina.length ? deRutina : previas).length - 1];
+    if (!u) return null;
+    var del = deRutina.length ? u.series.filter(function (y) { return sinTildes(String(y.rutina || "").trim()) === r; }) : u.series;
+    return { fecha: u.fecha, series: del.length ? del : u.series };
+  }
   function ultimoRegistro(nombre) {
     var e = historialEjercicios()[sinTildes(String(nombre).trim())];
     return e && e.sesiones.length ? e.sesiones[e.sesiones.length - 1] : null;
@@ -2480,20 +2493,23 @@
   }
   /** Prepara un entreno a partir de la rutina: cada ejercicio con sus series y los valores de la rutina o de la última vez. */
   function empezarEntreno(r) {
+    var hist = historialEjercicios(), hoyS = iso(new Date());
     var ejercicios = r.tarjetas.map(function (t) {
-      var u = ultimoRegistro(t.ejercicio), mejor = u ? mejorSerie(u) : null;
+      var u = ultimaVez(hist, t.ejercicio, r.nombre, hoyS);
       var n = Number(t.series) || (u ? u.series.length : 0) || 3;
       var filas = [];
+      // Por defecto, el peso y las repeticiones de la última vez que hiciste el ejercicio (serie por serie);
+      // si nunca lo has hecho, los de la tarjeta de la rutina.
       for (var i = 0; i < n; i++) {
-        var antes = u ? u.series.filter(function (s) { return Number(s.numero_serie) === i + 1; })[0] : null;
+        var antes = u ? u.series[Math.min(i, u.series.length - 1)] : null;
         filas.push({
-          kg: !vacio(t.peso_kg) ? Number(t.peso_kg) : antes ? Number(antes.peso_kg) || 0 : mejor ? Number(mejor.peso_kg) || 0 : 0,
-          reps: Number(t.repeticiones) || (antes ? Number(antes.repeticiones) : 0) || (mejor ? Number(mejor.repeticiones) : 0) || 10,
+          kg: antes && !vacio(antes.peso_kg) ? Number(antes.peso_kg) || 0 : !vacio(t.peso_kg) ? Number(t.peso_kg) : 0,
+          reps: (antes ? Number(antes.repeticiones) : 0) || Number(t.repeticiones) || 10,
           estado: ""
         });
       }
       return { nombre: t.ejercicio, meta: { series: Number(t.series) || null, reps: Number(t.repeticiones) || null, kg: vacio(t.peso_kg) ? null : Number(t.peso_kg) }, record: recordAntes(t.ejercicio),
-        ultima: u ? textoSerie(mejorSerie(u)) + " · " + corta(u.fecha) : null, filas: filas };
+        ultima: u ? corta(u.fecha) + ": " + u.series.map(function (x) { return fmt(x.peso_kg, 1) + "×" + fmt(x.repeticiones); }).join(" · ") : null, filas: filas };
     });
     estado.sesion = { rutina: r.nombre, fecha: iso(new Date()), t0: Date.now(), actual: 0, ejercicios: ejercicios, records: 0 };
     guardarSesion();

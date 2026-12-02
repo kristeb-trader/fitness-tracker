@@ -994,14 +994,15 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       assert.ok((await page.innerText('.ses-barra')).includes('0/4'), 'avance 0 de 4 series');
       assert.strictEqual(await page.innerText('.ses-ej-cab h2'), 'Press banca plano');
       const pistas = await page.innerText('.ses-pistas');
-      assert.ok(pistas.includes('Meta 2 × 12 · 40 kg') && pistas.includes('Récord 45 kg'), pistas);
+      assert.ok(pistas.includes('Meta 2 × 12 · 40 kg') && pistas.includes('Récord 45 kg') && pistas.includes('Última vez ' ) && pistas.includes('40×10 · 45×8'), pistas);
     });
-    await prueba('cada serie viene con el peso y las repeticiones de la rutina; − / + los cambian', async () => {
+    await prueba('cada serie viene con el peso y las repeticiones de la última vez (serie por serie); − / + los cambian', async () => {
       const fila = page.locator('.ses-serie >> nth=0');
-      assert.deepStrictEqual(await fila.locator('input').evaluateAll((l) => l.map((x) => x.value)), ['40', '12']);
+      assert.deepStrictEqual(await fila.locator('input').evaluateAll((l) => l.map((x) => x.value)), ['40', '10']);
+      assert.deepStrictEqual(await page.locator('.ses-serie >> nth=1').locator('input').evaluateAll((l) => l.map((x) => x.value)), ['45', '8'], 'la serie 2 trae lo de la serie 2 de la última vez, no lo de la tarjeta');
       for (let i = 0; i < 3; i++) await page.click('[aria-label="Más peso de la serie 1"]');
       await page.click('[aria-label="Menos repeticiones de la serie 1"]');
-      assert.deepStrictEqual(await page.locator('.ses-serie >> nth=0').locator('input').evaluateAll((l) => l.map((x) => x.value)), ['47,5', '11']);
+      assert.deepStrictEqual(await page.locator('.ses-serie >> nth=0').locator('input').evaluateAll((l) => l.map((x) => x.value)), ['47,5', '9']);
     });
     await prueba('✓ guarda la serie en la hoja al instante, avisa el récord y empieza el descanso', async () => {
       await page.click('[aria-label="Guardar la serie 1"]');
@@ -1010,8 +1011,8 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       const f = nuevas();
       assert.strictEqual(f.length, 1);
       assert.strictEqual(f[0][col('series_gym', 'ejercicio')], 'Press banca plano'); assert.strictEqual(f[0][col('series_gym', 'rutina')], RUT);
-      assert.strictEqual(f[0][col('series_gym', 'peso_kg')], 47.5); assert.strictEqual(f[0][col('series_gym', 'repeticiones')], 11); assert.strictEqual(f[0][col('series_gym', 'numero_serie')], 1);
-      assert.ok((await page.innerText('.ses-descanso')).includes('Sigue: serie 2 · 40 kg × 12'));
+      assert.strictEqual(f[0][col('series_gym', 'peso_kg')], 47.5); assert.strictEqual(f[0][col('series_gym', 'repeticiones')], 9); assert.strictEqual(f[0][col('series_gym', 'numero_serie')], 1);
+      assert.ok((await page.innerText('.ses-descanso')).includes('Sigue: serie 2 · 45 kg × 8'));
       assert.ok((await page.innerText('.ses-barra')).includes('1/4'));
       if (CAPTURAS) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(CAPTURAS, 'entreno-series.png') }); }
     });
@@ -1194,9 +1195,9 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       page.once('dialog', (d) => { pregunta = d.message(); d.accept(); });
       await page.click('button:has-text("Guardar en la rutina")');
       await page.waitForSelector('text=Rutina actualizada');
-      assert.ok(pregunta.includes('3 × 12 · 55 kg') && pregunta.includes('Reemplaza'), pregunta);
+      assert.ok(pregunta.includes('3 × 10 · 55 kg') && pregunta.includes('Reemplaza'), pregunta);
       const fila = s.hojas.rutinas.filas.slice(1).find((f) => f[col('rutinas', 'ejercicio')] === 'Press banca plano');
-      assert.strictEqual(fila[col('rutinas', 'peso_kg')], 55); assert.strictEqual(fila[col('rutinas', 'series')], 3); assert.strictEqual(fila[col('rutinas', 'repeticiones')], 12);
+      assert.strictEqual(fila[col('rutinas', 'peso_kg')], 55); assert.strictEqual(fila[col('rutinas', 'series')], 3); assert.strictEqual(fila[col('rutinas', 'repeticiones')], 10);
       // un ejercicio que no estaba en la rutina se agrega
       await page.click('button:has-text("＋ Agregar otro ejercicio al entreno")');
       await page.fill('#f-buscar-elegir', 'martillo');
