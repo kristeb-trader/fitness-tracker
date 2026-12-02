@@ -2649,10 +2649,11 @@
   }
   function filaSerie(s, e, f, i, esActual) {
     var lista = f.estado === "ok", guardando = f.estado === "guardando", error = f.estado === "error";
-    var cambia = function (campo, d) { return function () { f[campo] = campo === "kg" ? Math.max(0, Math.round((f.kg + d) * 10) / 10) : Math.max(1, f.reps + d); guardarSesion(); pintar(); }; };
+    // + / − del peso: de 2 en 2 kg y siempre en números enteros (44,5 → + → 46; − → 43)
+    var cambia = function (campo, d) { return function () { f[campo] = campo === "kg" ? Math.max(0, d > 0 ? Math.floor(f.kg) + d : Math.ceil(f.kg) + d) : Math.max(1, f.reps + d); guardarSesion(); pintar(); }; };
     return h("div", { class: "ses-serie" + (lista ? " lista" : "") + (esActual ? " actual" : "") + (error ? " error" : "") },
       h("span", { class: "n", text: String(i + 1) }),
-      paso("peso de la serie " + (i + 1), fmt(f.kg, 1), "kg", cambia("kg", -2.5), cambia("kg", 2.5), lista || guardando, function (v) { f.kg = v; guardarSesion(); }),
+      paso("peso de la serie " + (i + 1), fmt(f.kg, 1), "kg", cambia("kg", -2), cambia("kg", 2), lista || guardando, function (v) { f.kg = v; guardarSesion(); }),
       paso("repeticiones de la serie " + (i + 1), String(f.reps), "reps", cambia("reps", -1), cambia("reps", 1), lista || guardando, function (v) { f.reps = v; guardarSesion(); }),
       h("button", { type: "button", class: "ses-ok", disabled: guardando, "aria-label": lista ? "Serie " + (i + 1) + " guardada (tocar para borrarla)" : error ? "Reintentar guardar la serie " + (i + 1) : "Guardar la serie " + (i + 1),
         onclick: function (ev) { if (lista) borrarSerie(s, e, f, i); else guardarSerie(s, e, f, i, ev); } },

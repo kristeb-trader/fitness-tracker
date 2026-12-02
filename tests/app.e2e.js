@@ -1002,17 +1002,25 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       assert.deepStrictEqual(await page.locator('.ses-serie >> nth=1').locator('input').evaluateAll((l) => l.map((x) => x.value)), ['45', '8'], 'la serie 2 trae lo de la serie 2 de la última vez, no lo de la tarjeta');
       for (let i = 0; i < 3; i++) await page.click('[aria-label="Más peso de la serie 1"]');
       await page.click('[aria-label="Menos repeticiones de la serie 1"]');
-      assert.deepStrictEqual(await page.locator('.ses-serie >> nth=0').locator('input').evaluateAll((l) => l.map((x) => x.value)), ['47,5', '9']);
+      assert.deepStrictEqual(await page.locator('.ses-serie >> nth=0').locator('input').evaluateAll((l) => l.map((x) => x.value)), ['46', '9'], '+ sube de 2 en 2 kg');
+      // con decimales, + y − dejan el peso en números enteros
+      const peso2 = page.locator('[aria-label="peso de la serie 2"]');
+      await peso2.fill('44,5'); await peso2.press('Enter');
+      await page.click('[aria-label="Más peso de la serie 2"]');
+      assert.strictEqual(await page.locator('[aria-label="peso de la serie 2"]').inputValue(), '46');
+      await page.click('[aria-label="Menos peso de la serie 2"]');
+      assert.strictEqual(await page.locator('[aria-label="peso de la serie 2"]').inputValue(), '44');
+      await page.locator('[aria-label="peso de la serie 2"]').fill('45'); await page.locator('[aria-label="peso de la serie 2"]').press('Enter');
     });
     await prueba('✓ guarda la serie en la hoja al instante, avisa el récord y empieza el descanso', async () => {
       await page.click('[aria-label="Guardar la serie 1"]');
       await page.waitForSelector('.ses-descanso.ver');
       assert.ok(/^(1:00|0:5\d)$/.test(await page.locator('.ses-descanso .txt').textContent()), 'descanso de 1 minuto entre series');
-      await page.waitForSelector('text=¡Nuevo récord! 47,5 kg');
+      await page.waitForSelector('text=¡Nuevo récord! 46 kg');
       const f = nuevas();
       assert.strictEqual(f.length, 1);
       assert.strictEqual(f[0][col('series_gym', 'ejercicio')], 'Press banca plano'); assert.strictEqual(f[0][col('series_gym', 'rutina')], RUT);
-      assert.strictEqual(f[0][col('series_gym', 'peso_kg')], 47.5); assert.strictEqual(f[0][col('series_gym', 'repeticiones')], 9); assert.strictEqual(f[0][col('series_gym', 'numero_serie')], 1);
+      assert.strictEqual(f[0][col('series_gym', 'peso_kg')], 46); assert.strictEqual(f[0][col('series_gym', 'repeticiones')], 9); assert.strictEqual(f[0][col('series_gym', 'numero_serie')], 1);
       assert.ok((await page.innerText('.ses-descanso')).includes('Sigue: serie 2 · 45 kg × 8'));
       assert.ok((await page.innerText('.ses-barra')).includes('1/4'));
       if (CAPTURAS) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(CAPTURAS, 'entreno-series.png') }); }
