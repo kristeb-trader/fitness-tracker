@@ -626,42 +626,42 @@
         h("span", { text: DIAS_CORTO[(dd.getDay() + 6) % 7] }), h("b", { text: String(dd.getDate()) }), h("i", { class: conDatos[f] ? "si" : "" }));
     })));
 
-    // Energía del día: lo que comiste contra lo que gastaste
-    // Se lee como comida: cuánto te falta (o cuánto te pasaste) para quedar en tu meta de déficit.
+    // Calorías del día: funciona como la proteína, pero con un TOPE (máximo) en vez de un mínimo.
+    // Tope = lo que gastas (mantenimiento + ejercicio) − el déficit mínimo de tu meta.
     var sinCom = !d.comidas.length, c = consumido;
-    var lo = Math.max(0, gastado - defMax), hi = Math.max(0, gastado - defMin);
-    var caso = sinCom ? "sin" : c < lo ? "falta" : c <= hi ? "meta" : c <= gastado ? "pasa" : "super";
-    var TXT = {
-      sin: [esHoy ? "Te faltan por comer" : "Faltaron por comer", lo, "Sin comidas aún", ""],
-      falta: [esHoy ? "Te faltan por comer" : "Faltaron por comer", lo - c, "Debajo de la meta", "aviso"],
-      meta: ["En tu meta · déficit de", gastado - c, "✓ En tu meta", "ok"],
-      pasa: ["Te pasaste de la meta por", c - hi, "Sobre la meta", "aviso"],
-      super: ["Comiste de más (superávit)", c - gastado, "En superávit", "mal"]
+    var tope = Math.max(0, gastado - defMin);
+    var caso = estadoCalorias(c, gastado, defMin, defMax, sinCom);
+    var grasaG = Math.round((gastado - c) / 7.7);
+    var ESTADO = {
+      sin: ["Sin comidas aún", "", "Tu tope de " + (esHoy ? "hoy" : "ese día") + " es " + fmt(tope) + " kcal. Registra lo que comas."],
+      bien: ["Vas bien", "ok", (esHoy ? "Te quedan " : "Quedaron ") + fmt(tope - c) + " kcal antes de tu tope."],
+      meta: ["✓ En tu meta", "ok", "Comiste justo lo planeado para bajar grasa."],
+      sobre: ["+" + fmt(c - tope) + " de más", "aviso", "Te pasaste " + fmt(c - tope) + " kcal de tu tope (aún en déficit)."],
+      super: ["+" + fmt(c - tope) + " de más", "mal", "Comiste " + fmt(c - gastado) + " kcal más de lo que gastaste."]
     }[caso];
-    var esc = Math.max(gastado, c, 1) * 1.08, pct = function (v) { return Math.max(0, Math.min(100, v / esc * 100)); };
-    var nota = caso === "sin" ? "Para quedar en tu meta, come entre " + fmt(lo) + " y " + fmt(hi) + " kcal." : caso === "falta" ? "Si comes entre " + fmt(lo - c) + " y " + fmt(hi - c) + " kcal más, quedas en tu meta."
-      : caso === "meta" ? "Comiste justo lo planeado para bajar de peso."
-      : caso === "pasa" ? "Aún vas en déficit (" + fmt(gastado - c) + " kcal), pero menos que tu meta."
-      : "Comiste más de lo que gastaste: este día suma.";
+    var esc = Math.max(tope, c, 1) * 1.12, pct = function (v) { return Math.max(0, Math.min(100, v / esc * 100)); };
     raiz.appendChild(h("div", { class: "hero hero-hoy" },
-      h("div", { class: "hero-fila" }, h("div", { class: "hero-t", text: esHoy ? "Energía de hoy" : "Energía del día" }),
-        h("span", { class: "hero-estado " + TXT[3], text: TXT[2] })),
-      h("div", { class: "hero-lbl", text: TXT[0] }),
-      h("div", { class: "hero-num" }, fmt(Math.max(0, TXT[1])), h("span", { text: " kcal" })),
-      h("div", { class: "hero-sub", text: nota }),
-      h("div", { class: "comida-barra", role: "img", "aria-label": "Llevas " + fmt(c) + " kcal; tu meta es comer entre " + fmt(lo) + " y " + fmt(hi) + " kcal" },
-        h("div", { class: "meta-banda", style: "left:" + pct(lo).toFixed(1) + "%;width:" + (pct(hi) - pct(lo)).toFixed(1) + "%" }),
+      h("div", { class: "hero-fila" }, h("div", { class: "hero-t", text: esHoy ? "Calorías de hoy" : "Calorías del día" }),
+        h("span", { class: "hero-estado " + ESTADO[1], text: ESTADO[0] })),
+      h("div", { class: "hero-lbl", text: "Comiste" }),
+      h("div", { class: "hero-num" }, fmt(c), h("span", { class: "de", text: " de " + fmt(tope) + " kcal" })),
+      h("div", { class: "hero-sub", text: ESTADO[2] }),
+      h("div", { class: "comida-barra", role: "img", "aria-label": "Comiste " + fmt(c) + " de tu tope de " + fmt(tope) + " kcal" },
         h("div", { class: "comida-fill " + caso, style: "width:" + pct(c).toFixed(1) + "%" }),
-        sinCom ? null : h("div", { class: "comida-burbuja", style: "left:" + Math.max(13, Math.min(83, pct(c))).toFixed(1) + "%" }, "Llevas " + fmt(c))),
+        h("div", { class: "tope-linea", style: "left:" + pct(tope).toFixed(1) + "%" })),
       h("div", { class: "comida-ejes" }, h("span", { text: "0" }),
-        h("span", { class: "eje-meta", style: (pct(lo) + pct(hi)) / 2 > 62 ? "right:0;transform:none" : "left:" + ((pct(lo) + pct(hi)) / 2).toFixed(1) + "%" }, "Meta " + fmt(lo) + "–" + fmt(hi))),
-      h("div", { class: "hero-bal-linea" }, "Balance: ", h("b", { text: (balance < 0 ? "−" : balance > 0 ? "+" : "") + fmt(Math.abs(balance)) + " kcal" }),
-        " (" + (balance <= 0 ? "déficit" : "superávit") + ") · meta −" + fmt(defMin) + " a −" + fmt(defMax)),
-      h("div", { class: "duo" },
-        h("div", {}, h("small", { text: "🍽️ Consumido" }), h("b", {}, fmt(consumido), h("span", { text: " kcal" })),
-          h("em", { text: plural(d.comidas.length, "comida", "comidas") })),
+        h("span", { class: "eje-meta", style: "left:" + pct(tope).toFixed(1) + "%" }, "Tope " + fmt(tope))),
+      h("div", { class: "grasa-hoy " + (sinCom ? "" : grasaG >= 0 ? "baja" : "sube") }, icono("fuego", 18),
+        h("span", {}, sinCom ? "Cuando registres tus comidas verás cuánta grasa bajas." :
+          (esHoy ? "Hoy " : "Ese día ") + (grasaG >= 0 ? "bajas" : "sumas") + " ≈ ", sinCom ? null : h("b", { text: fmt(Math.abs(grasaG)) + " g de grasa" }),
+          sinCom ? null : " (balance " + (balance < 0 ? "−" : balance > 0 ? "+" : "") + fmt(Math.abs(balance)) + " kcal)")),
+      h("div", { class: "tope-formula", "aria-label": "Cómo se calcula tu tope" },
         h("div", {}, h("small", { text: "🔥 Gastado" }), h("b", {}, fmt(gastado), h("span", { text: " kcal" })),
-          h("em", { text: fmt(base) + " base" + (ejercicio ? " + " + fmt(ejercicio) + " ejerc." : "") })))));
+          h("em", { text: fmt(base) + " base" + (ejercicio ? " + " + fmt(ejercicio) + " ejerc." : "") })),
+        h("span", { class: "op", text: "−" }),
+        h("div", {}, h("small", { text: "Déficit" }), h("b", { text: fmt(defMin) }), h("em", { text: "tu meta" })),
+        h("span", { class: "op", text: "=" }),
+        h("div", { class: "res-tope" }, h("small", { text: "Tope" }), h("b", { text: fmt(tope) }), h("em", { text: "máximo a comer" })))));
 
     // Macros
     var kT = prot * 4 + carb * 4 + gra * 9 || 1;
@@ -951,18 +951,47 @@
     raiz.querySelector(".filtros .rango").textContent += " · " + C.registrados + " con comidas";
     var kcalF = function (v) { return (v < 0 ? "−" : v > 0 ? "+" : "") + fmt(Math.abs(Math.round(v))); };
 
-    // ---- Balance del periodo
-    var notaBal;
-    if (!C.registrados) notaBal = "Sin comidas registradas en estos días.";
-    else {
-      var defDia = -C.balanceDia;
-      notaBal = "≈ " + fmt(Math.abs(C.balance) / 7700, 1) + " kg de grasa " + (C.balance <= 0 ? "menos" : "más") + " (estimado) · " +
-        (defDia >= defMin && defDia <= defMax ? "✓ en tu meta de déficit" : defDia > defMax ? "déficit mayor que tu meta" : defDia > 0 ? "menos déficit que tu meta" : "en superávit");
-    }
-    raiz.appendChild(h("div", { class: "hero-bal" },
-      h("div", { class: "k", text: "Balance del periodo" }),
-      h("div", { class: "big" }, C.registrados ? kcalF(C.balance) : "—", h("small", { text: " kcal" })),
-      h("div", { class: "sub2", text: notaBal }),
+    // ---- Tablero del periodo: grasa estimada + días que cumpliste tu tope (como el calendario de proteína)
+    var kgGrasa = C.balance / 7700;
+    var diasT = R.dias.map(function (f) {
+      var d = porDia[f], gas = base + (d ? d.ejercicio : 0);
+      var e = !pasa(f) ? "fuera" : !d || !d.comidas ? "sin" : estadoCalorias(d.kcal, gas, defMin, defMax, false);
+      return { f: f, e: e, kcal: d ? d.kcal : 0, tope: Math.max(0, gas - defMin) };
+    });
+    var okT = diasT.filter(function (x) { return x.e === "bien" || x.e === "meta"; }).length;
+    var conCom = diasT.filter(function (x) { return x.e !== "sin" && x.e !== "fuera"; }).length;
+    var kgMeta = C.registrados * (defMin + defMax) / 2 / 7700;
+    var tend = !C.registrados ? ["Sin datos", ""] : kgGrasa <= -0.1 ? ["Vas bajando", "ok"] : kgGrasa < 0.1 ? ["Casi igual", "aviso"] : ["Vas subiendo", "mal"];
+    var datoTope = h("div", { class: "dato", text: "Toca un día para ver cuánto comiste." });
+    var calT = h("div", { class: "cal cal-tope", role: "group", "aria-label": "Tope de calorías por día" }, DIAS_CORTO.map(function (dl) { return h("span", { class: "cal-h", text: dl }); }));
+    for (var kT = 0; kT < (deISO(R.ini).getDay() + 6) % 7; kT++) calT.appendChild(h("span", { class: "cal-h" }));
+    diasT.forEach(function (x) {
+      var cumple = x.e === "bien" || x.e === "meta";
+      calT.appendChild(h("button", { type: "button", class: "cal-d " + (cumple ? "ok" : x.e), text: String(deISO(x.f).getDate()), "aria-label": fechaLarga(x.f),
+        onclick: function () {
+          datoTope.textContent = fechaLarga(x.f) + ": " + (x.e === "fuera" ? "no entra en el filtro." : x.e === "sin" ? "sin comidas registradas." :
+            "comiste " + fmt(x.kcal) + " de tu tope de " + fmt(x.tope) + " kcal" + (cumple ? " ✓" : " (+" + fmt(x.kcal - x.tope) + " de más)") + ".");
+        } }));
+    });
+    var pctOk = conCom ? okT / conCom * 100 : 0;
+    var pctMeta = kgMeta > 0 && kgGrasa < 0 ? Math.min(100, -kgGrasa / kgMeta * 100) : 0;
+    raiz.appendChild(h("div", { class: "hero-bal tablero" },
+      h("div", { class: "hero-fila" }, h("div", { class: "k", text: "Grasa en " + (estado.periodo === "mes" ? "este mes" : "estos días") }),
+        h("span", { class: "hero-estado " + tend[1], text: tend[0] })),
+      h("div", { class: "big" }, C.registrados ? (kgGrasa < 0 ? "−" : kgGrasa > 0 ? "+" : "") + fmt(Math.abs(kgGrasa), 1) : "—", h("small", { text: " kg" })),
+      h("div", { class: "sub2", text: !C.registrados ? "Sin comidas registradas en estos días." :
+        (kgGrasa <= 0 ? "Bajaste" : "Subiste") + " ≈ " + fmt(Math.abs(kgGrasa), 1) + " kg de grasa (estimado) · balance " + kcalF(C.balance) + " kcal" }),
+      C.registrados ? h("div", { class: "tab-meta" },
+        h("div", { class: "tab-meta-t" }, h("span", { text: "Si cumplías tu tope todos los días" }), h("b", { text: "−" + fmt(kgMeta, 1) + " kg" })),
+        h("div", { class: "pista" }, h("div", { class: "pista-fill", style: "width:" + pctMeta.toFixed(0) + "%" })),
+        h("div", { class: "tab-meta-n", text: pctMeta >= 100 ? "✓ Lo lograste" : "Llevas el " + fmt(pctMeta) + "% de lo posible" })) : null,
+      h("div", { class: "tab-tope" },
+        h("div", { class: "tab-tope-cab" },
+          h("div", {}, h("div", { class: "tab-tope-t", text: "Días que cumpliste tu tope" }),
+            h("div", { class: "tab-tope-n" }, h("b", { text: String(okT) }), " de " + plural(conCom, "día", "días"))),
+          h("div", { class: "anillo", style: "--p:" + pctOk.toFixed(0), role: "img", "aria-label": fmt(pctOk) + "% de los días" }, h("span", { text: fmt(pctOk) + "%" }))),
+        datoTope, calT,
+        leyenda([[COLOR.verde, "Cumpliste"], ["#E8890C", "Pasaste el tope"], ["#B3261E", "Comiste más de lo gastado"], ["#EEF1EB", "Sin registro"]])),
       h("div", { class: "tres" },
         h("div", {}, h("b", { text: C.registrados ? fmt(C.consumidoDia) : "—" }), h("span", { text: "Comido / día" })),
         h("div", {}, h("b", { text: C.registrados ? fmt(C.gastadoDia) : "—" }), h("span", { text: "Gastado / día" })),
@@ -1536,6 +1565,13 @@
     if (hayEjercicios()) estado.tablas.ejercicios.forEach(function (f) { var e = poner(f.nombre); if (e) { e.nombre = String(f.nombre).trim(); e.fila = f; } });
     return Object.keys(m).map(function (k) { var e = m[k]; e.nRutinas = Object.keys(e.rutinas).length; return e; })
       .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, "es"); });
+  }
+  /** Estado de las calorías de un día respecto al tope (gastado − déficit mínimo de la meta). */
+  function estadoCalorias(c, gastado, defMin, defMax, sinCom) {
+    if (sinCom) return "sin";
+    if (c <= gastado - defMax) return "bien";
+    if (c <= gastado - defMin) return "meta";
+    return c <= gastado ? "sobre" : "super";
   }
   /** La última vez (antes de hoy) que hiciste un ejercicio: primero en esta misma rutina; si no, en cualquiera. */
   function ultimaVez(hist, nombre, rutina, hoyS) {

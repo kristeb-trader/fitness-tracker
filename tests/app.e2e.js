@@ -122,8 +122,10 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       const textos = await page.locator('.plato .desc').allInnerTexts();
       assert.deepStrictEqual(textos.sort(), ['Pollo con arroz', 'Yogur griego']);
       const hero = await page.innerText('.hero');
-      assert.ok(/Consumido\s+800 kcal/.test(hero) && /Gastado\s+2.500 kcal/.test(hero) && hero.includes('−1.700 kcal'), hero);
-      assert.ok(hero.includes('Te faltan por comer') && hero.includes('1.400 kcal') && hero.includes('Llevas 800') && hero.includes('Meta 2.200–2.300') && hero.includes('Debajo de la meta'), hero);
+      // Calorías como la proteína: "Comiste 800 de 2.300" (tope = 2.500 gastado − 200 de déficit)
+      assert.ok(/800\s*de 2.300 kcal/.test(hero) && hero.includes('Vas bien') && hero.includes('Te quedan 1.500 kcal antes de tu tope'), hero);
+      assert.ok(hero.includes('Tope 2.300') && /bajas\s*≈\s*221 g de grasa/.test(hero) && hero.includes('−1.700 kcal'), hero);
+      assert.ok(/Gastado\s*2.500 kcal/.test(hero) && hero.includes('máximo a comer'), hero);
       const mac = await page.locator('.macros .med').evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')));
       assert.ok(mac[0].includes('64 g de 130 g'), mac.join('|'));
       assert.ok((await page.innerText('.macros')).includes('Faltan 66 g'));
@@ -415,6 +417,14 @@ const captura = async (page, nombre) => { if (CAPTURAS) await page.screenshot({ 
       assert.ok(hero.includes((bal < 0 ? '−' : '+') + fmt(bal)), 'balance ' + bal + ' en ' + hero);
       assert.ok(hero.includes(fmt(cons / dias)) && hero.includes('Comido / día') && hero.includes('Gastado / día'), hero);
       assert.ok((await page.innerText('.filtros .rango')).includes(dias + ' con comidas'));
+      // Tablero: días que cumpliste tu tope (comido ≤ gastado − 200) y su calendario
+      const porF = {};
+      for (const r of s.hojas.comidas.filas) { if (typeof r[5] === 'number' && r[1] >= hace(29)) porF[r[1]] = (porF[r[1]] || 0) + r[5]; }
+      const okTope = Object.keys(porF).filter((f) => porF[f] <= 2500 + s.hojas.ejercicio.filas.filter((e) => e[1] === f && typeof e[4] === 'number').reduce((a, e) => a + e[4], 0) - 200).length;
+      assert.ok(/Días que cumpliste tu tope\s*/i.test(hero) && new RegExp('\\b' + okTope + '\\s*de ' + Object.keys(porF).length + ' días').test(hero), okTope + ' en ' + hero);
+      assert.strictEqual(await page.locator('.cal-tope .cal-d').count(), 30);
+      await page.locator('.cal-tope .cal-d.ok, .cal-tope .cal-d.sobre, .cal-tope .cal-d.super').first().click();
+      assert.ok(/de tu tope de/.test(await page.innerText('.tab-tope .dato')));
       const kpis = await page.innerText('.kpis');
       assert.ok(kpis.includes('Proteína') && kpis.includes('Sueño') && kpis.includes('Entrenos') && kpis.includes('Quemado'), kpis);
       if (CAPTURAS) await page.screenshot({ path: path.join(CAPTURAS, 'progreso.png'), fullPage: true });

@@ -812,3 +812,51 @@ dialog.visor[open] .hoja, dialog.visor[open] > * { animation: none; }
 .hero-bal-linea b { font-weight: 800; color: var(--ink); }
 .comida-barra .meta-banda { z-index: 2; min-width: 10px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .6); }
 .comida-burbuja { z-index: 3; }
+
+/* Calorías del día como la proteína: "Comiste X de tu tope Y" */
+.hero-num .de { font-size: 17px; color: var(--lime-ink); letter-spacing: -.2px; }
+.comida-barra { margin-top: 18px; }
+.comida-fill.bien, .comida-fill.meta { background: var(--verde2); }
+.comida-fill.sobre { background: #C77700; }
+.comida-fill.super { background: #B3261E; }
+.tope-linea { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); z-index: 2; box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+.comida-ejes .eje-meta { transform: translateX(calc(-100% + 2px)); color: var(--ink); }
+.grasa-hoy { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .55); font-size: 13.5px; font-weight: 600; color: #2D5420; }
+.grasa-hoy b { font-weight: 800; color: var(--ink); }
+.grasa-hoy.baja svg { color: var(--verde2); }
+.grasa-hoy.sube { background: rgba(179, 38, 30, .1); }
+.grasa-hoy.sube svg, .grasa-hoy.sube b { color: #B3261E; }
+.grasa-hoy svg { flex: none; }
+.tope-formula { display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; margin-top: 12px; }
+.tope-formula > div { background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .7); border-radius: 14px; padding: 8px 9px; min-width: 0; }
+.tope-formula small { display: block; font-size: 11px; font-weight: 800; color: #335a22; white-space: nowrap; }
+.tope-formula small .ic { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+.tope-formula b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+.tope-formula b span { font-size: 11px; letter-spacing: 0; color: #335a22; }
+.tope-formula em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; color: #3d5f2c; line-height: 1.25; }
+.tope-formula .op { font-size: 18px; font-weight: 800; color: var(--lime-ink); }
+.tope-formula .res-tope { background: var(--ink); border-color: var(--ink); }
+.tope-formula .res-tope small, .tope-formula .res-tope em { color: rgba(255, 255, 255, .75); }
+.tope-formula .res-tope b { color: #fff; }
+
+/* Tablero del periodo (Progreso) */
+.tablero .hero-fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tablero .big { font-size: 54px; letter-spacing: -2.4px; margin-top: 6px; }
+.tablero .big small { font-size: 20px; }
+.tab-meta { margin-top: 14px; background: rgba(255, 255, 255, .55); border-radius: 18px; padding: 12px; }
+.tab-meta-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 700; color: #2D5420; margin-bottom: 8px; }
+.tab-meta-t b { font-size: 16px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.tab-meta .pista-fill { background: var(--verde2); }
+.tab-meta-n { font-size: 12px; font-weight: 800; color: var(--verde2); margin-top: 6px; }
+.tab-tope { margin-top: 10px; background: #fff; border-radius: 20px; padding: 14px 12px 10px; box-shadow: 0 1px 2px rgba(15, 42, 29, .06); }
+.tab-tope-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.tab-tope-t { font-size: 12.5px; font-weight: 800; color: var(--sub); text-transform: uppercase; letter-spacing: .3px; }
+.tab-tope-n { font-size: 15px; font-weight: 700; color: var(--sub); margin-top: 2px; }
+.tab-tope-n b { font-size: 34px; font-weight: 800; color: var(--ink); letter-spacing: -1.2px; font-variant-numeric: tabular-nums; }
+.tab-tope .anillo { --p: 0; flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--verde) calc(var(--p) * 1%), #EEF1EB 0); }
+.tab-tope .anillo span { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+.cal-d.sobre { background: #E8890C; }
+.cal-d.super { background: #B3261E; }
+.tab-tope .dato { margin: 4px 0 8px; }
+.tab-tope .ley { margin-top: 10px; }
